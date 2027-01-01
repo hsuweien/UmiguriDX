@@ -70,8 +70,8 @@ jobs:
           retention-days: 30
 
   ios:
-    # macos-14 label 已退役(1 秒被取消);macos-latest 排隊久但會來,靠 concurrency 避免被 push 取消
-    runs-on: macos-latest
+    # macos-14 已退役(1 秒取消);macos-latest 排隊 >15 分鐘被自動取消;試 macos-15(較新,排隊較短)
+    runs-on: macos-15
     defaults:
       run:
         working-directory: src/UmiguriDX-master/open-umiguri
