@@ -1,0 +1,39 @@
+# 只編 iOS(不跑 Android,避免搶 runner / 排隊互相干擾)
+name: build-ios-only
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/build-ios-only.yml'
+
+concurrency:
+  group: build-ios-only
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: src/UmiguriDX-master/open-umiguri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: src/UmiguriDX-master/open-umiguri/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-apple-ios, x86_64-apple-ios }
+      - run: npm ci
+      - run: npm run build
+      - name: Init iOS project (Tauri CLI)
+        run: npx tauri ios init
+      - name: Build unsigned IPA
+        run: npx tauri ios build --no-sign
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMIGURI.DX-2.0.5-ios
+          path: src/UmiguriDX-master/open-umiguri/src-tauri/gen/apple/build/**/*.ipa
+          if-no-files-found: error
+          retention-days: 30
