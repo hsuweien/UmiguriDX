@@ -1,5 +1,8 @@
 # 大檔 / 解包 / 安裝包（不進 git，只放 Release）
-extracted/
+# extracted/ 已推上去（逆向還原的源碼，見 extracted/README.md）
+# 只排除第三方 wasm（mediapipe / texture-codecs，兩版相同，~24 MB）
+extracted/*/mediapipe/
+extracted/*/texture-codecs/
 遊戲安裝包/
 原作者已停止維護的最後一個版本的安裝包/
 圖片/
@@ -10,6 +13,7 @@ extracted/
 libumiguri_lib.so
 main.dec.js
 *_out.txt
+!rust_syms_out.txt
 dec_*.txt
 front_*.txt
 stmt_*.txt
