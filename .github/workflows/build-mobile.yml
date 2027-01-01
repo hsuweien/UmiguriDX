@@ -65,7 +65,8 @@ jobs:
           retention-days: 30
 
   ios:
-    runs-on: macos-latest
+    # macos-latest 排隊常超時被自動取消;macos-14 排隊較快
+    runs-on: macos-14
     defaults:
       run:
         working-directory: src/UmiguriDX-master/open-umiguri
