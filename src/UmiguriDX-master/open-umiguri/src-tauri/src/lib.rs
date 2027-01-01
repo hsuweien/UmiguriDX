@@ -2,6 +2,7 @@
 mod android;
 mod archive;
 mod bundle;
+mod diag;
 mod fs;
 mod guard;
 mod hardware;
@@ -19,6 +20,10 @@ use tauri::http::{header, Response};
 use tauri::{Emitter, Manager};
 
 use bundle::{fs_bundle_tree, fs_tree_sig};
+use diag::{
+    diag_append, diag_begin_session, diag_clear, diag_end_session, diag_export, diag_info,
+    diag_read, diag_set_enabled, diag_set_limit, diag_share, diag_stats,
+};
 use guard::{device_key, guard_accept_lease, guard_clear, guard_identity, guard_status, verify_lease};
 use theme::{theme_list, theme_set_active};
 use hardware::{hw_connect, hw_disconnect, hw_init, hw_list_ports, hw_status};
@@ -381,7 +386,18 @@ pub fn run() {
             device_key,
             verify_lease,
             theme_list,
-            theme_set_active
+            theme_set_active,
+            diag_set_enabled,
+            diag_set_limit,
+            diag_append,
+            diag_begin_session,
+            diag_end_session,
+            diag_read,
+            diag_info,
+            diag_stats,
+            diag_clear,
+            diag_export,
+            diag_share
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
