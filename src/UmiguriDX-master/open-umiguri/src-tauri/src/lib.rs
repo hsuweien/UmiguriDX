@@ -9,6 +9,7 @@ mod handshake;
 mod paths;
 mod protocol;
 mod stats;
+mod theme;
 
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -18,7 +19,8 @@ use tauri::http::{header, Response};
 use tauri::{Emitter, Manager};
 
 use bundle::{fs_bundle_tree, fs_tree_sig};
-use guard::{device_key, guard_accept_lease, guard_mode, guard_status, verify_lease};
+use guard::{device_key, guard_accept_lease, guard_clear, guard_identity, guard_status, verify_lease};
+use theme::{theme_list, theme_set_active};
 use hardware::{hw_connect, hw_disconnect, hw_init, hw_list_ports, hw_status};
 use fs::{debug_probe, fs_file, fs_list, fs_read, fs_size, fs_write};
 use handshake::{diag, handshake};
@@ -372,11 +374,14 @@ pub fn run() {
             hw_disconnect,
             hw_status,
             hw_list_ports,
-            guard_mode,
+            guard_identity,
             guard_status,
             guard_accept_lease,
+            guard_clear,
             device_key,
-            verify_lease
+            verify_lease,
+            theme_list,
+            theme_set_active
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

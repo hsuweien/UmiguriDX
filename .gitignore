@@ -24,3 +24,6 @@ dist/
 
 work/
 
+ghidra_proj/
+tools_dl/
+__pycache__/
