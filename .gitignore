@@ -21,3 +21,6 @@ show*_out.txt
 tmp_out.txt
 node_modules/
 dist/
+
+work/
+
