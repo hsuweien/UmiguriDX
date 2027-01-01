@@ -1,0 +1,44 @@
+{
+  "devices": {
+    "amreader": {
+      "enabled": false,
+      "highspeed": false,
+      "key_a": "00 00 00 00 00 00",
+      "key_b": "00 00 00 00 00 00",
+      "port": 3
+    },
+    "com": {
+      "enabled": false,
+      "port_maindev": 1,
+      "port_umgrio": 2
+    },
+    "led_controller": {
+      "enabled": true,
+      "port": 8090
+    }
+  },
+  "game": {
+    "lang": "en-US",
+    "myumi": {
+      "api_base_url": "https://net.myumi.mapleshuzuko.site"
+    },
+    "multiplayer": {
+      "enabled": true,
+      "tcp_enabled": true,
+      "tcp_port": 3211
+    },
+    "timelimit": 0
+  },
+  "keymap": {
+    "current": "A1B2C3D4E5F6G7H8I9J;K-L'M,N.O/P]RSWTUY"
+  },
+  "system": {
+    "bg_throttling": false,
+    "block_sleep": true,
+    "force_120fps": false,
+    "hardware_acceleration": true,
+    "scaling_quality": 1,
+    "wndmode": "",
+    "design_resolution": "1920x1080"
+  }
+}

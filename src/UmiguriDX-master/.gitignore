@@ -1,0 +1,89 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+
+# Node 依赖
+node_modules/
+
+# 临时文件
+*.tmp
+*.bak
+
+# ���� main.js(�Ѽ���Ϊ main.js.enc,���Ĳ����)
+main.js
+
+# Rust �������(Tauri)
+target/
+
+# ��������
+dist/
+build/
+*.exe
+*.msi
+*.dmg
+*.deb
+*.AppImage
+PING
+# Capacitor 原生工程(由 npx cap add 生成)
+mobile/android/
+mobile/ios/
+
+# 移动端打包资源(由 node copy-assets.js 生成)
+mobile/www/assets/
+
+# 独立子仓库
+chunithm-vcontroller/
+
+# Python 缓存
+__pycache__/
+
+# IDE
+.idea/
+
+# Tauri 生成的移动端原生工程: 仅提交源码/配置, 排除构建产物与大体积生成物
+tauri/src-tauri/gen/android/app/build/
+tauri/src-tauri/gen/android/app/src/main/assets/game_data/
+tauri/src-tauri/gen/android/app/src/main/jniLibs/
+tauri/src-tauri/gen/android/.gradle/
+tauri/src-tauri/gen/android/local.properties
+tauri/src-tauri/gen/apple/Externals/
+tauri/src-tauri/gen/apple/assets/
+tauri/src-tauri/gen/apple/build/
+tauri/src-tauri/gen/apple/Pods/
+tauri/src-tauri/gen/apple/Podfile.lock
+tauri/src-tauri/gen/apple/**/xcuserdata/
+
+# Android 发布签名(勿提交密钥)
+open-umiguri/src-tauri/gen/android/keystore.properties
+open-umiguri/src-tauri/gen/android/*.jks
+
+# 游戏本体/早期阶段的遗留(只在本地保留, 不入库; open-umiguri/ 已自足构建)
+/asar_ui_original/
+/assets/
+/assets - 副本/
+/core_logic.snippets.txt
+/decrypt_arc.js
+/deobf-rename-map.json
+/desktop/
+/fix-missing-assets.js
+/frontend/
+/game_logic.deobf.js
+/game_logic.min.js
+/game_main.deobf.js
+/game_main.original.js
+/license.xml
+/mainproc_strings.md
+/mainproc_strings.txt
+/mobile/
+/panel.html
+/preload.js
+/string_constants.txt
+/tauri/
+/tools/
+/verify_run.js
+
+# 用户数据(存档): 不要放进 assets(会被打进安装包读成"旧存档")
+open-umiguri/assets/core/config/*.krtbl

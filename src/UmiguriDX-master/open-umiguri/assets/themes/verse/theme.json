@@ -1,0 +1,15 @@
+{
+  "id": "verse",
+  "name": "CHUNITHM VERSE",
+  "version": "1.2.0",
+  "backgroundHtml": "background.html",
+  "backgroundRenderer": "renderer.js",
+  "backgroundCanvasRenderer": "canvas-renderer.js",
+  "logoImage": "assets/top_main_logo.png",
+  "audio": {
+    "ui/EntryBGM.wav": "audio/entry_10_verse.wav",
+    "ui/MusicSelect.mp3": "audio/music_select_matching.wav",
+    "ui/PlayResultBGM3.mp3": "audio/play_result_10_verse.wav",
+    "ui/UserBoxBGM.mp3": "audio/userbox_totalresult_10_verse.wav"
+  }
+}

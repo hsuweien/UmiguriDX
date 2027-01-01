@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
+    .chuni-main-bg, .main-bg-base, .main-bg-inner { width: 100%; height: 100%; }
+    .main-bg-base { position: fixed; inset: 0; user-select: none; }
+    .main-bg-inner {
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+      background: url("assets/bg_pc.jpg") center / cover no-repeat;
+    }
+    .verse-town {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      transform: translateX(-50%);
+      background: url("assets/verse_town_pc.png") bottom center / cover no-repeat;
+      z-index: -3;
+    }
+    .verse-belt {
+      position: absolute;
+      top: 0;
+      height: 200%;
+      background-repeat: no-repeat;
+      background-position: top center;
+      background-size: contain;
+      z-index: -4;
+    }
+    .verse-belt.left {
+      left: 4.1667vw;
+      width: 11.4583vw;
+      background-image: url("assets/verse_belt-left.png");
+      animation: verseBeltLeft 15s linear infinite;
+    }
+    .verse-belt.ctleft {
+      left: 23.9583vw;
+      width: 10.4167vw;
+      background-image: url("assets/verse_belt-left.png");
+      animation: verseBeltLeft 20s linear infinite;
+    }
+    .verse-belt.ctright {
+      right: 20.9375vw;
+      width: 11.4583vw;
+      background-image: url("assets/verse_belt-right.png");
+      animation: verseBeltRight 25s linear infinite;
+    }
+    .verse-belt.right {
+      right: 5.3125vw;
+      width: 9.375vw;
+      background-image: url("assets/verse_belt-right.png");
+      animation: verseBeltRight 15s linear infinite;
+    }
+    .globe {
+      position: absolute;
+      top: 32%;
+      left: 46%;
+      width: 21.875vw;
+      height: 21.875vw;
+      transform: translate(-50%, -50%);
+      background: url("assets/globe_cross.png") center / contain no-repeat;
+      z-index: -1;
+    }
+    .globe::before, .globe::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+    }
+    .globe::before {
+      width: 23.4375vw;
+      height: 23.4375vw;
+      background-image: url("assets/globe.png");
+      opacity: 0.9;
+      transform: translate(-50%, -50%) rotate(0);
+      animation: globe 240s linear infinite;
+    }
+    .globe::after {
+      width: 25.625vw;
+      height: 25.625vw;
+      background-image: url("assets/globe_center.png");
+      transform: translate(-50%, -50%) scale(0.6);
+      animation: globeCenter 60s ease infinite reverse;
+    }
+    .frame {
+      position: absolute;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+      z-index: -2;
+    }
+    .frame.top-right {
+      top: 0;
+      right: 0;
+      width: 44.0104vw;
+      height: 9.4792vw;
+      background-image: url("assets/top_right.png");
+      background-position: right top;
+    }
+    .frame.bottom-left {
+      bottom: 0;
+      left: 0;
+      width: 48.0729vw;
+      height: 9.7917vw;
+      background-image: url("assets/bottom_left.png");
+      background-position: left bottom;
+    }
+    .frame-arrow {
+      position: absolute;
+      width: 10.4167vw;
+      height: 6.7708vw;
+      overflow: hidden;
+    }
+    .frame-arrow.top-right {
+      top: 0;
+      right: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 82%);
+    }
+    .frame-arrow.bottom-left {
+      bottom: 0;
+      left: 0;
+      clip-path: polygon(0 0, 100% 16%, 100% 100%, 0 100%);
+    }
+    .frame-arrow::after {
+      content: "";
+      position: absolute;
+      width: 4.6875vw;
+      height: 5.2083vw;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+      animation: arrow 6s ease-in-out infinite;
+    }
+    .frame-arrow.top-right::after {
+      top: 0;
+      right: 0;
+      background-image: url("assets/arrow_down.webp");
+    }
+    .frame-arrow.bottom-left::after {
+      bottom: 0;
+      left: 0;
+      background-image: url("assets/arrow_up.webp");
+      animation-direction: reverse;
+    }
+    .frame-particle {
+      width: 100%;
+      height: 6.7708vw;
+      animation: frameParticle 6s ease infinite reverse;
+    }
+    .frame-particle::after {
+      content: "";
+      display: block;
+      position: absolute;
+      width: 0.3125vw;
+      height: 0.3125vw;
+      transform: rotate(45deg);
+      animation: colorChange01 6s ease infinite;
+    }
+    .frame-particle.top-right::after { top: -2px; left: 6.7708vw; }
+    .frame-particle.bottom-left { height: 7.0313vw; animation-delay: 1s; }
+    .frame-particle.bottom-left::after {
+      top: 3.6979vw;
+      left: 0;
+      animation-name: colorChange02;
+    }
+    .corner-text__item {
+      position: absolute;
+      width: 111.25vw;
+      background: url("assets/floating_text.png") left bottom / contain repeat;
+      z-index: -1;
+      opacity: 0;
+      transform: rotate(8.4deg);
+    }
+    .corner-text__item.top-right {
+      top: -5.625vw;
+      right: 0;
+      height: 2.5vw;
+      animation: cornerText 60s linear infinite reverse;
+    }
+    .corner-text__item.bottom-left {
+      bottom: -6.875vw;
+      left: 0;
+      height: 3.3333vw;
+      animation: cornerText 60s linear infinite;
+    }
+    @keyframes frameParticle {
+      0% { opacity: 0; transform: translate(0, 0); }
+      4% { opacity: 1; }
+      96% { opacity: 1; }
+      100% { opacity: 0; transform: translate(100%, 100%); }
+    }
+    @keyframes arrow {
+      0% { opacity: 0; transform: translateY(-100%); }
+      10% { opacity: 1; }
+      30% { transform: translateY(0); }
+      50% { transform: translateY(-20%); }
+      60% { transform: translateY(0); }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(100%); }
+    }
+    @keyframes cornerText {
+      0% { opacity: 0; transform: rotate(8.4deg) translate(-50%); }
+      4% { opacity: 0.6; }
+      96% { opacity: 0.6; }
+      100% { opacity: 0; transform: rotate(8.4deg) translate(50%); }
+    }
+    @keyframes globe {
+      0% { transform: translate(-50%, -50%) rotate(0); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes globeCenter {
+      0% { transform: translate(-50%, -50%) rotate(0) scale(0.6); }
+      50% { transform: translate(-50%, -50%) rotate(180deg) scale(1); }
+      100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.6); }
+    }
+    @keyframes verseBeltLeft {
+      0% { opacity: 0; transform: translate(-40%, -40%); }
+      4% { opacity: 1; }
+      96% { opacity: 1; }
+      100% { opacity: 0; transform: translate(40%, 40%); }
+    }
+    @keyframes verseBeltRight {
+      0% { opacity: 0; transform: translate(40%, -40%); }
+      4% { opacity: 1; }
+      96% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-40%, 40%); }
+    }
+    @keyframes colorChange01 {
+      0%, 70% { background-color: #e036ff; }
+      75% { background-color: #2c84f3; }
+      80% { background-color: #18f2d1; }
+      83% { background-color: #beff00; }
+      85% { background-color: #18f2d1; }
+      88%, 100% { background-color: #2c84f3; }
+    }
+    @keyframes colorChange02 {
+      0% { background-color: #18f2d1; }
+      5% { background-color: #2c84f3; }
+      10%, 90% { background-color: #e036ff; }
+      95% { background-color: #2c84f3; }
+      97% { background-color: #18f2d1; }
+      100% { background-color: #beff00; }
+    }
+    @media (max-width: 767px) {
+      .main-bg-inner { background-image: url("assets/bg.jpg"); }
+      .verse-town {
+        top: auto;
+        bottom: 0;
+        height: 65%;
+        background-image: url("assets/verse_town.png");
+        background-size: cover;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chuni-main-bg">
+    <div class="main-bg-base">
+      <div class="main-bg-inner">
+        <div class="verse">
+          <div class="verse-town"></div>
+          <div class="verse-belt left"></div>
+          <div class="verse-belt ctleft"></div>
+          <div class="verse-belt ctright"></div>
+          <div class="verse-belt right"></div>
+        </div>
+        <div class="globe"></div>
+        <div class="frame top-right">
+          <div class="frame-particle top-right"></div>
+          <div class="frame-arrow top-right"></div>
+        </div>
+        <div class="frame bottom-left">
+          <div class="frame-particle bottom-left"></div>
+          <div class="frame-arrow bottom-left"></div>
+        </div>
+        <div class="corner-text">
+          <div class="corner-text__item top-right"></div>
+          <div class="corner-text__item bottom-left"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

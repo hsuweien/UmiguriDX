@@ -1,0 +1,18 @@
+{
+  "id": "mate",
+  "name": "CHUNITHM Mate",
+  "version": "1.1.0",
+  "backgroundHtml": "background.html",
+  "backgroundRenderer": "renderer.js",
+  "backgroundCanvasRenderer": "canvas-renderer.js",
+  "backgroundUpdateFps": 30,
+  "logoImage": "assets/top_main_logo.png",
+  "logoAnimation": "srd-advertise",
+  "audio": {
+    "ui/EntryBGM.wav": "audio/014_bgm_entry_mate.wav",
+    "ui/MusicSelect.mp3": "audio/019_bgm_matching.wav",
+    "ui/PlayResultBGM3.mp3": "audio/036_bgm_result_mate.wav",
+    "ui/UserBoxBGM.mp3": "audio/048_bgm_totalresult_mate.wav",
+    "ui/TitleEnter.wav": "audio/490_vo_system_2016.wav"
+  }
+}

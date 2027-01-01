@@ -1,0 +1,9 @@
+{
+  "id": "xversex",
+  "name": "CHUNITHM X-VERSE-X",
+  "version": "1.0.0",
+  "backgroundHtml": "background.html",
+  "backgroundRenderer": "renderer.js",
+  "backgroundCanvasRenderer": "canvas-renderer.js",
+  "logoImage": "assets/top_main_logo.png"
+}
