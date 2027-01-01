@@ -30,8 +30,9 @@ const DEFAULT_THEME_ID: &str = "original";
 const THEME_CONFIG_PATH: &str = "/config/theme.json";
 
 fn theme_root() -> std::path::PathBuf {
-    // assets/themes/ 在 asset_root 下(見 paths.rs asset_root)。
-    crate::paths::asset_root().join("themes")
+    // Android 上 assets 在 APK 內、asset_root() 不存在(見 paths.rs);
+    // 主題目錄以可寫層 data_root()/themes 為準(開發模式,與 2.0.5 安裝包的 themes/ 對應)。
+    crate::paths::data_root().join("themes")
 }
 
 /// 讀取 /config/theme.json 裡的 active theme id;不存在則寫入預設 "original"。

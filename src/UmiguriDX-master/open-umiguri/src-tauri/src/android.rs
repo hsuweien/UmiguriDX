@@ -290,7 +290,7 @@ pub(crate) fn android_static_string(key: &str) -> Option<String> {
     let vm = unsafe { jni::JavaVM::from_raw(ctx.java_vm.cast()) }.ok()?;
     let mut env = vm.attach_current_thread().ok()?;
     let context = unsafe { JObject::from_raw(ctx.context_jobject.cast()) };
-    let cls = env.find_class("android/content/ContentResolver")?;
+    let cls = env.find_class("android/content/ContentResolver").ok()?;
     let key_obj: JObject = env
         .new_string(key)
         .ok()?
