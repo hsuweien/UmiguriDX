@@ -55,6 +55,7 @@ jobs:
             src/UmiguriDX-master/open-umiguri/src-tauri/target
           key: cargo-android-${{ hashFiles('src/UmiguriDX-master/open-umiguri/src-tauri/Cargo.lock') }}
       - run: npm ci
+      - run: npm run build
       - name: Init Android project (Tauri CLI)
         run: npx tauri android init
       - name: Build release APK
@@ -82,6 +83,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-apple-ios, x86_64-apple-ios }
       - run: npm ci
+      # build script 要求 ../dist/game_data,需先 build(同 Android job)
+      - run: npm run build
       - name: Init iOS project (Tauri CLI)
         run: npx tauri ios init
       - name: Build unsigned IPA
