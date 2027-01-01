@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    # macos-26/lates 排隊 >15 分鐘被自動取消;macos-15 秒排到 runner
+    runs-on: macos-15
     defaults:
       run:
         working-directory: src/UmiguriDX-master/open-umiguri
