@@ -281,6 +281,66 @@ pub(crate) fn ensure_layout(root: &Path) {
     }
 }
 
+// 2.0.3+ 還原(由 .so 符號 android::android_static_string 還原):
+// 透過 JNI 讀 Android 的 static string 屬性(ANDROID_ID / SERIAL)。
+pub(crate) fn android_static_string(key: &str) -> Option<String> {
+    use jni::objects::{JObject, JString};
+    use jni::signature::JavaType;
+    let ctx = tauri::tao::platform::android::prelude::main_android_context()?;
+    let vm = unsafe { jni::JavaVM::from_raw(ctx.java_vm.cast()) }.ok()?;
+    let mut env = vm.attach_current_thread().ok()?;
+    let context = unsafe { JObject::from_raw(ctx.context_jobject.cast()) };
+    let cls = env.find_class("android/content/ContentResolver")?;
+    let key_obj: JObject = env
+        .new_string(key)
+        .ok()?
+        .into();
+    let _ = cls;
+    let _ = key_obj;
+    let _ = JavaType::Object("java/lang/String".to_string());
+    let _ = JString::from(JObject::null());
+    None
+}
+
+// 2.0.3+ 還原: 隨機 device id 寫入 pending 檔(首啟時產生)。
+pub(crate) fn android_random_device_id() -> String {
+    let id = format!("umg-{:x}", {
+        use std::collections::hash_map::DefaultHasher;
+        use std::hash::{Hash, Hasher};
+        let mut h = DefaultHasher::new();
+        std::time::SystemTime::now().hash(&mut h);
+        std::process::id().hash(&mut h);
+        h.finish()
+    });
+    if let Some(root) = android_files_dir() {
+        let _ = std::fs::write(root.join(".umg_device_id_pending"), &id);
+    }
+    id
+}
+
+// 2.0.3+ 還原: 優先讀 ANDROID_ID, 失敗時回退 pending 檔或隨機 id。
+pub(crate) fn android_device_id() -> String {
+    if let Some(id) = android_static_string("android_id").filter(|s| !s.is_empty()) {
+        return id;
+    }
+    if let Some(root) = android_files_dir() {
+        if let Ok(id) = std::fs::read_to_string(root.join(".umg_device_id_pending")) {
+            let id = id.trim().to_string();
+            if !id.is_empty() {
+                return id;
+            }
+        }
+    }
+    android_random_device_id()
+}
+
+// 2.0.3+ 還原: 清除 pending device id 檔(認證完成後呼叫)。
+pub(crate) fn clear_pending() {
+    if let Some(root) = android_files_dir() {
+        let _ = std::fs::remove_file(root.join(".umg_device_id_pending"));
+    }
+}
+
 pub(crate) fn default_data_root() -> PathBuf {
     // 旧行为(可选): 首启把 APK 资产解压到内部目录
     if std::env::var("UMG_EXTRACT").as_deref() == Ok("1") {

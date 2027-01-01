@@ -266,6 +266,44 @@ pub fn write_path(vpath: &str) -> PathBuf {
     data_root().join(vpath_to_rel(vpath))
 }
 
+// 2.0.3+ 還原: 把「真實相對路徑」反向還原成虛擬路徑(供 umg:// 協議層回填)。
+// 行為級還原(由 .so 符號 paths::data_vpath 還原): 與 PATH_MAP 做反向查表。
+#[allow(dead_code)]
+pub fn data_vpath(rel: &str) -> String {
+    let rel = rel.trim_start_matches('/');
+    for (prefix, real) in PATH_MAP {
+        if let Some(rest) = rel.strip_prefix(real) {
+            return format!("{}{}", prefix, rest.trim_start_matches('/'));
+        }
+    }
+    rel.to_string()
+}
+
+// 2.0.3+ 還原: 精確相對路徑解析(不做 rel_bases 的擴展名推測)。
+// 只查可寫層 -> 只讀資源 -> APK 固定順序, 命中即返回。
+#[allow(dead_code)]
+pub fn resolve_rel_exact(rel: &str) -> Option<Src> {
+    let rel = rel.trim_start_matches('/');
+    for root in disk_roots() {
+        let disk = root.join(rel);
+        if disk.is_file() && std::fs::File::open(&disk).is_ok() {
+            return Some(Src::Disk(disk));
+        }
+    }
+    if apk_size(rel).is_some() {
+        return Some(Src::Apk(rel.to_string()));
+    }
+    None
+}
+
+// 2.0.3+ 還原: 解析後的 (Src, mime) 雙元組(供 umg:// 協議回應 Content-Type)。
+#[allow(dead_code)]
+pub fn resolved_mime_path(vpath: &str) -> Option<(Src, String)> {
+    let src = resolve_src(vpath)?;
+    let mime = crate::protocol::mime_from_path(vpath);
+    Some((src, mime.to_string()))
+}
+
 pub fn read_all(vpath: &str) -> Option<Vec<u8>> {
     match resolve_src(vpath)? {
         Src::Disk(p) => std::fs::read(p).ok(),

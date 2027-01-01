@@ -11,6 +11,7 @@ mod multiplayer;
 mod option;
 mod paths;
 mod protocol;
+mod secure_bundle;
 mod stats;
 mod theme;
 
