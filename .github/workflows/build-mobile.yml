@@ -1,0 +1,81 @@
+# UMIGURI.DX 2.0.5 - mobile build (APK + IPA) via GitHub Actions
+# Windows 本機編不了 IPA（需 Xcode）、也缺 Java/Android SDK，故雙 job：
+#   android: ubuntu-latest + Android SDK/NDK
+#   ios:     macos-latest  + Xcode（tauri ios build --no-sign，產未簽名 .ipa）
+# 觸發：push 到 master（僅改 src/**、workflow 自身）或手動 workflow_dispatch。
+name: build-mobile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'src/UmiguriDX-master/open-umiguri/**'
+      - '.github/workflows/build-mobile.yml'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/UmiguriDX-master/open-umiguri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: src/UmiguriDX-master/open-umiguri/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android, armv7-linux-androideabi, i686-linux-android, x86_64-linux-android }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK + NDK
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> $GITHUB_ENV
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> $GITHUB_ENV
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src/UmiguriDX-master/open-umiguri/src-tauri/target
+          key: cargo-android-${{ hashFiles('src/UmiguriDX-master/open-umiguri/src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - name: Init Android project (Tauri CLI)
+        run: npx tauri android init
+      - name: Build release APK
+        run: npx tauri android build --target aarch64 --apk
+      - name: Apply release signing patch
+        run: node tools/patch-android-sign.mjs
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMIGURI.DX-2.0.5-android
+          path: src/UmiguriDX-master/open-umiguri/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: src/UmiguriDX-master/open-umiguri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: src/UmiguriDX-master/open-umiguri/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-apple-ios, x86_64-apple-ios }
+      - run: npm ci
+      - name: Init iOS project (Tauri CLI)
+        run: npx tauri ios init
+      - name: Build unsigned IPA
+        run: npx tauri ios build --no-sign
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMIGURI.DX-2.0.5-ios
+          path: src/UmiguriDX-master/open-umiguri/src-tauri/gen/apple/build/**/*.ipa
+          if-no-files-found: error
+          retention-days: 30
