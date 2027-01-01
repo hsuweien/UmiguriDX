@@ -7,6 +7,8 @@ mod fs;
 mod guard;
 mod hardware;
 mod handshake;
+mod multiplayer;
+mod option;
 mod paths;
 mod protocol;
 mod stats;
@@ -25,6 +27,11 @@ use diag::{
     diag_read, diag_set_enabled, diag_set_limit, diag_share, diag_stats,
 };
 use guard::{device_key, guard_accept_lease, guard_clear, guard_identity, guard_status, verify_lease};
+use multiplayer::{
+    mp_net_close, mp_net_connect, mp_net_probe, mp_net_relay_connect, mp_net_relay_send, mp_net_send,
+    mp_net_set_room_key, mp_net_start, mp_net_stop,
+};
+use option::{option_cache_clear, option_cache_set_limit, option_cache_status, option_reload, option_status};
 use theme::{theme_list, theme_set_active};
 use hardware::{hw_connect, hw_disconnect, hw_init, hw_list_ports, hw_status};
 use fs::{debug_probe, fs_file, fs_list, fs_read, fs_size, fs_write};
@@ -397,7 +404,21 @@ pub fn run() {
             diag_stats,
             diag_clear,
             diag_export,
-            diag_share
+            diag_share,
+            mp_net_start,
+            mp_net_stop,
+            mp_net_set_room_key,
+            mp_net_probe,
+            mp_net_connect,
+            mp_net_send,
+            mp_net_close,
+            mp_net_relay_connect,
+            mp_net_relay_send,
+            option_status,
+            option_reload,
+            option_cache_status,
+            option_cache_set_limit,
+            option_cache_clear
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
